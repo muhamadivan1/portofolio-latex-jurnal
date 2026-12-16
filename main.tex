@@ -1,0 +1,278 @@
+% =====================================================================
+% Portofolio LaTeX - Muhamad Ivan Fadilah
+% Contoh typesetting naskah ilmiah dengan template IEEE Conference
+% Isi diringkas dari tesis S2 (Flowbeat), Telkom University, 2026
+% Compile di Overleaf: Menu > Compiler = pdfLaTeX (BibTeX jalan otomatis)
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+
+% ---------- Paket ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}                 % sitasi gaya IEEE [1]-[3]
+\usepackage{amsmath,amssymb}      % persamaan
+\usepackage{graphicx}             % gambar
+\usepackage{booktabs}             % garis tabel profesional
+\usepackage{multirow}
+\usepackage{siunitx}              % angka dan satuan konsisten
+\usepackage{tikz}                 % diagram langsung di LaTeX
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}  % link DOI dan URL bisa diklik
+\usepackage{url}
+
+% Perintah singkat buatan sendiri (menjaga istilah tetap seragam)
+\newcommand{\cdm}{Canonical Data Model}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ---------- Judul dan Penulis ----------
+\title{API Adapter with a Canonical Data Model\\
+for Heterogeneous IoMT Data Integration\\
+in Remote Patient Monitoring}
+
+\author{
+\IEEEauthorblockN{Muhamad Ivan Fadilah}
+\IEEEauthorblockA{\textit{Master of Information Systems} \\
+\textit{Telkom University}\\
+Bandung, Indonesia \\
+muhammadivan174@gmail.com}
+}
+
+\maketitle
+
+% ---------- Abstrak ----------
+\begin{abstract}
+Remote Patient Monitoring (RPM) systems receive measurements from
+Internet of Medical Things (IoMT) devices whose payloads differ in
+structure, field names, and time formats. This paper presents an API
+adapter built with Laravel~11 that routes every payload through a single
+ingestion endpoint and maps data from two Omron blood pressure monitors
+(HEM-7142T and HEM-7155T) into one \cdm{}. A data quality service rejects
+physiologically implausible records, and a SHA-256 record hash prevents
+duplicates. The artifact was developed with Design Science Research and
+evaluated through unit, integration, validation, and load tests. Five
+payloads with three structural forms were normalized into one schema,
+storing 91 valid records, while 12 anomalous records and 16 duplicate
+submissions were rejected. Internal processing time stayed between
+\SI{34}{\milli\second} and \SI{474}{\milli\second} in warm state with a
+0\% error rate under load. Throughput reached only 4.5 to 5.7 requests
+per second on a single-threaded development server, which marks a
+limitation of the test environment.
+\end{abstract}
+
+\begin{IEEEkeywords}
+remote patient monitoring, IoMT, API adapter, canonical data model,
+data integration, design science research
+\end{IEEEkeywords}
+
+% ---------- Pendahuluan ----------
+\section{Introduction}
+\label{sec:intro}
+Remote patient monitoring allows clinicians to follow patient conditions
+outside the hospital and has been studied widely as a way to manage
+chronic disease~\cite{malasinghe2019rpm}. In practice, every device
+series exposes its own data structure. When a system accepts data from
+several devices, each new device usually adds another table and another
+endpoint, so the integration logic becomes fragmented.
+
+The Canonical Data Model pattern addresses this problem by translating
+every incoming message into one shared format~\cite{hohpe2003eip}.
+Combined with a RESTful interface~\cite{fielding2000rest}, the pattern
+lets client applications read one schema without knowing device
+protocols. Earlier work by the author applied an MVC-based RESTful API
+built with Laravel to monitor Covid-19 patient
+parameters~\cite{fadilah2023mvc}, and this study extends that direction
+to heterogeneous device integration.
+
+The contributions of this paper are as follows:
+\begin{enumerate}
+  \item an adapter architecture that separates device-specific parsing
+        from canonical storage behind one endpoint;
+  \item a semantic mapping from two Omron devices to one canonical
+        schema with quality control and deduplication;
+  \item an evaluation of correctness, extensibility, and performance.
+\end{enumerate}
+
+The rest of the paper is organized as follows.
+Section~\ref{sec:method} describes the method,
+Section~\ref{sec:design} presents the design,
+Section~\ref{sec:eval} reports the evaluation, and
+Section~\ref{sec:conclusion} concludes the paper.
+
+% ---------- Metode ----------
+\section{Research Method}
+\label{sec:method}
+This study follows Design Science Research, which builds and evaluates an
+artifact to solve an identified problem~\cite{hevner2004dsr}. The process
+uses the six activities of the Design Science Research
+Methodology~\cite{peffers2007dsrm}: problem identification, objectives,
+design and development, demonstration, evaluation, and communication.
+
+% ---------- Desain ----------
+\section{Artifact Design}
+\label{sec:design}
+
+\subsection{Architecture}
+Fig.~\ref{fig:arsitektur} shows the data flow. A Python bridge (omblepy
+and FastAPI) reads each device over Bluetooth Low Energy and forwards
+the payload over HTTP to \code{POST /api/v1/ingest}. The
+\code{AdapterRegistry} selects the adapter from the device MAC address.
+Every adapter returns the same \code{CanonicalVitalSign} object, which is
+then checked by \code{DataQualityService} before storage.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, font=\scriptsize,
+              minimum width=1.45cm, minimum height=0.7cm},
+  arr/.style={-{Stealth[length=1.8mm]}}
+]
+\node[box] (d1) at (0,0.55) {HEM-7142T};
+\node[box] (d2) at (0,-0.55) {HEM-7155T};
+\node[box] (br) at (2.0,0) {BLE\\bridge};
+\node[box] (reg) at (4.0,0) {Adapter\\Registry};
+\node[box, fill=blue!10] (cdm) at (6.0,0) {Canonical\\Vital Sign};
+\node[box] (dq) at (6.0,-1.5) {Data Quality\\Service};
+\node[box] (db) at (3.6,-1.5) {MySQL\\records};
+\node[box] (an) at (6.0,-3.0) {anomaly\\logs};
+\draw[arr] (d1.east) -- (br.west);
+\draw[arr] (d2.east) -- (br.west);
+\draw[arr] (br) -- node[above, font=\tiny]{HTTP} (reg);
+\draw[arr] (reg) -- (cdm);
+\draw[arr] (cdm) -- (dq);
+\draw[arr] (dq) -- node[above, font=\tiny]{valid} (db);
+\draw[arr] (dq) -- node[right, font=\tiny]{HTTP 422} (an);
+\end{tikzpicture}
+\caption{Ingestion flow of the API adapter.}
+\label{fig:arsitektur}
+\end{figure}
+
+\subsection{Canonical Data Model}
+The two devices differ in structure. HEM-7142T sends a nested
+\code{records} array with local time, while HEM-7155T sends a
+\code{latest\_record} object with ISO time in microseconds.
+Table~\ref{tab:mapping} lists how both map to one schema.
+
+\begin{table}[htbp]
+\caption{Mapping to the Canonical Schema}
+\label{tab:mapping}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.55cm}p{2.1cm}p{2.0cm}@{}}
+\toprule
+\textbf{Source field} & \textbf{Canonical field} & \textbf{Transformation} \\
+\midrule
+\code{records} (7142T)        & record list      & flattened \\
+\code{latest\_record} (7155T) & single record    & parsed directly \\
+\code{sys}, \code{dia}        & \code{systolic}, \code{diastolic} & direct (mmHg) \\
+\code{bpm}                    & \code{pulse\_rate} & renamed \\
+local or ISO time             & \code{measured\_at} & one time zone \\
+\code{mac\_address}           & \code{device\_id}  & identity \\
+key canonical fields          & \code{record\_hash} & SHA-256 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quality Control and Deduplication}
+\code{DataQualityService} accepts a record only if pulse rate is between
+20 and 250, systolic pressure between 40 and \SI{300}{mmHg}, diastolic
+pressure between 20 and \SI{250}{mmHg}, systolic is greater than
+diastolic, and the time is not in the future. Rejected records return
+HTTP 422 and are written to \code{anomaly\_logs}. The record hash is
+computed over \code{device\_id}, \code{measured\_at}, and the three vital
+signs, so a resent payload is recognized and not stored twice.
+
+% ---------- Evaluasi ----------
+\section{Evaluation}
+\label{sec:eval}
+Six unit tests and eight integration tests in PHPUnit all passed.
+Functional behavior was validated with Postman, and load was generated
+with k6 using ten virtual users on a laptop with an Intel i5-13420H CPU
+and \SI{16}{GB} RAM.
+
+\subsection{Functional Results}
+Table~\ref{tab:fungsional} summarizes the functional results. The nine
+rejected records in the HEM-7155T payload carried the factory default
+timestamp of 1 January 2021, so their rejection shows quality control
+working rather than an integration failure. An extensibility test added
+a simulated device, VENDOR-B-100, with different field names. It needed
+one new adapter class and one registry line, with no change to routes,
+controller, canonical model, quality service, or database schema.
+
+\begin{table}[htbp]
+\caption{Functional Evaluation Results}
+\label{tab:fungsional}
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Measure} & \textbf{Result} \\
+\midrule
+Payloads sent (three structural forms) & 5 \\
+Valid records stored in one schema     & 91 \\
+Anomalous records rejected (HTTP 422)  & 12 \\
+Duplicate submissions prevented        & 16 \\
+Duplicates stored                      & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Performance Results}
+Processing time is read from the \code{processing\_ms} attribute of each
+response so that network delay is excluded. The mean time per record is
+\begin{equation}
+  \bar{t} = \frac{T_{\mathrm{proc}}}{N},
+  \label{eq:rerata}
+\end{equation}
+where $T_{\mathrm{proc}}$ is the processing time of one request and $N$
+is the number of records it carries. For the HEM-7155T payload with 82
+records and $T_{\mathrm{proc}} = \SI{474}{\milli\second}$,
+Equation~\eqref{eq:rerata} gives \SI{5.8}{\milli\second} per record.
+Table~\ref{tab:kinerja} compares all performance measures with their
+targets.
+
+\begin{table}[htbp]
+\caption{Performance Results}
+\label{tab:kinerja}
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Result} \\
+\midrule
+Processing time (warm) & $<\SI{500}{\milli\second}$ & \SIrange{34}{474}{\milli\second} \\
+Error rate (k6, 3 runs) & 0\%   & 0\% \\
+Throughput (k6, 3 runs) & $>50$ req/s & 4.5--5.7 req/s \\
+p95 end-to-end latency  & --    & \SIrange{1}{2}{\second} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first request after server start took \SI{1112}{\milli\second}
+because of framework class loading and database connection setup.
+The same payload resent took \SI{70}{\milli\second}, so this value is a
+one-time cold start and is excluded from the warm-state range.
+
+Throughput did not reach the target. The tests ran on the built-in
+development server, which handles requests one at a time. Internal
+processing stayed in tens of milliseconds while end-to-end latency
+reached about two seconds, which shows that most waiting time came from
+the request queue rather than from the artifact itself.
+
+% ---------- Kesimpulan ----------
+\section{Conclusion}
+\label{sec:conclusion}
+This paper presented an API adapter that integrates heterogeneous IoMT
+blood pressure data through a \cdm{}. Six of seven success criteria
+were met: interoperability, anomaly filtering, deduplication, processing
+time, error rate, and extensibility. Throughput remains limited by the
+single-threaded test server, so future work will repeat the load test on
+a production server and add more device types.
+
+% ---------- Daftar Pustaka ----------
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
