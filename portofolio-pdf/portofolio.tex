@@ -1,0 +1,263 @@
+% =====================================================================
+% Dokumen Portofolio - Muhamad Ivan Fadilah
+% Lamaran TLH Unit Jurnal, Direktorat PPM Telkom University
+% Dokumen ini sendiri disusun dengan LaTeX sebagai bagian dari portofolio
+% Compile: pdflatex portofolio.tex (dua kali agar daftar isi muncul)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{pdfpages}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\renewcommand{\contentsname}{Daftar Isi}
+
+\definecolor{biru}{HTML}{1F4E79}
+\definecolor{abu}{HTML}{5A5A5A}
+\hypersetup{colorlinks=true, linkcolor=biru, urlcolor=biru}
+
+\titleformat{\section}{\Large\bfseries\color{biru}}{\thesection}{0.6em}{}[\vspace{-0.4em}\rule{\textwidth}{0.6pt}]
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{abu}Portofolio Muhamad Ivan Fadilah}
+\fancyhead[R]{\small\color{abu}TLH Unit Jurnal, Direktorat PPM Telkom University}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+
+\begin{document}
+\sloppy
+
+% ---------------------------------------------------------------------
+% SAMPUL
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\color{biru}\rule{\textwidth}{1.5pt}}\\[1.2em]
+{\Huge\bfseries Portofolio\\[0.3em] Typesetting dan Publikasi Ilmiah\par}
+\vspace{0.8em}
+{\Large Lamaran Tenaga Lepas Harian (TLH) Unit Jurnal\\
+Direktorat Penelitian dan Pengabdian Masyarakat\\
+Telkom University\par}
+{\color{biru}\rule{\textwidth}{1.5pt}}\\[3cm]
+
+{\LARGE\bfseries Muhamad Ivan Fadilah\par}
+\vspace{0.4em}
+{\large Magister Sistem Informasi, Telkom University\par}
+\vspace{1.5em}
+\begin{tabular}{rl}
+Email & \href{mailto:muhammadivan174@gmail.com}{muhammadivan174@gmail.com} \\
+Telepon & 082120102241 \\
+Repositori portofolio & \href{https://github.com/muhamadivan1/portofolio-latex-jurnal}{github.com/muhamadivan1/portofolio-latex-jurnal} \\
+Website & \href{https://muhamadivan1.github.io}{muhamadivan1.github.io} \\
+Google Scholar & \href{https://scholar.google.com/citations?user=MrBEKDIAAAAJ}{Muhamad Ivan Fadilah} \\
+\end{tabular}
+
+\vfill
+{\small\color{abu}Dokumen ini disusun sepenuhnya dengan \LaTeX{} sebagai bagian dari portofolio.\\
+Bandung, Desember 2026\par}
+\end{titlepage}
+
+% ---------------------------------------------------------------------
+\tableofcontents
+\vspace{1em}
+
+% ---------------------------------------------------------------------
+\section{Ringkasan Kesesuaian dengan Kualifikasi}
+Tabel berikut memetakan setiap kualifikasi pada pengumuman lowongan ke bukti
+yang dapat diperiksa di dokumen ini maupun di repositori GitHub.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.4cm}X@{}}
+\toprule
+\textbf{Kualifikasi} & \textbf{Bukti} \\
+\midrule
+Pendidikan minimal S1 & S1 Sistem Informasi (IPK 3,78) dan S2 Sistem Informasi (IPK 3,66), Telkom University \\
+Berdomisili di Bandung Raya & Berdomisili di Bandung dan siap bekerja penuh waktu secara onsite \\
+Menguasai \LaTeX{} (typesetting dan formatting naskah ilmiah) & Artikel template IEEE pada Bagian~\ref{sec:artikel} dan latihan layout naskah pada Bagian~\ref{sec:latihan}. Dokumen portofolio ini juga disusun dengan \LaTeX \\
+Ketelitian tinggi & 14 perbaikan terdokumentasi pada latihan before-after, checklist quality control naskah (Bagian~\ref{sec:qc}), serta penyusunan data akreditasi LAM Infokom \\
+Manajemen waktu & Menyelesaikan S2 sambil bekerja sebagai asisten dosen, anggota tim akreditasi, dan staf di perusahaan survei geofisika \\
+Komunikatif dan kolaboratif & Asisten dosen dan asisten praktikum (2021 sampai 2026), koordinasi dokumen tender dengan enam anggota tim teknis \\
+Manajemen referensi dan sitasi & BibTeX dengan gaya IEEE, verifikasi DOI setiap referensi, serta tujuh publikasi ilmiah (Bagian~\ref{sec:publikasi}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\newpage
+% ---------------------------------------------------------------------
+\section{Karya 1: Artikel Ilmiah dengan Template IEEE}
+\label{sec:artikel}
+\textbf{Tujuan.} Menunjukkan kemampuan menyusun naskah ilmiah siap terbit
+sesuai template penerbit, dari struktur dokumen hingga daftar pustaka.
+
+\textbf{Isi.} Ringkasan tesis S2 tentang API adapter untuk integrasi data
+perangkat IoMT, ditulis ulang menjadi artikel konferensi dua halaman dengan
+kelas \texttt{IEEEtran}. Seluruh angka hasil diambil dari Bab V tesis.
+
+\textbf{Teknik \LaTeX{} yang digunakan.}
+\begin{itemize}
+  \item Diagram arsitektur digambar langsung dengan TikZ, tanpa file gambar eksternal
+  \item Tiga tabel dengan paket \texttt{booktabs}, termasuk kolom dengan lebar tetap
+  \item Persamaan bernomor dan rujukan silang otomatis dengan \verb|\label|, \verb|\ref|, dan \verb|\eqref|
+  \item Penulisan angka dan satuan yang konsisten dengan \texttt{siunitx}
+  \item Daftar pustaka dari \texttt{references.bib} dengan gaya \texttt{IEEEtran.bst}. Setiap DOI sudah dicek
+  \item Perintah buatan sendiri (\verb|\newcommand|) untuk menjaga istilah tetap seragam
+\end{itemize}
+
+\textbf{Struktur file.}
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm and 1.2cm,
+  box/.style={draw, rounded corners, align=center, font=\small, minimum width=2.6cm, minimum height=0.8cm},
+  arr/.style={-{Stealth[length=2mm]}}]
+\node[box] (tex) {main.tex};
+\node[box, above right=0.1cm and 1.4cm of tex] (bib) {references.bib};
+\node[box, below right=0.1cm and 1.4cm of tex] (cls) {IEEEtran.cls / .bst};
+\node[box, right=4.6cm of tex, fill=biru!10] (pdf) {main.pdf};
+\draw[arr] (bib) -- (tex);
+\draw[arr] (cls) -- (tex);
+\draw[arr] (tex) -- node[above, font=\scriptsize]{pdfLaTeX + BibTeX} (pdf);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Kode sumber.} \href{https://github.com/muhamadivan1/portofolio-latex-jurnal/blob/main/main.tex}{github.com/muhamadivan1/portofolio-latex-jurnal/blob/main/main.tex}
+
+Hasil compile artikel ditampilkan utuh pada dua halaman berikutnya.
+
+\includepdf[pages=-, frame=true, scale=0.88, pagecommand={\thispagestyle{fancy}}]{../main.pdf}
+
+% ---------------------------------------------------------------------
+\section{Karya 2: Latihan Layout Naskah Before-After}
+\label{sec:latihan}
+\textbf{Tujuan.} Meniru pekerjaan harian layout editor jurnal, yaitu mengubah
+naskah penulis yang belum rapi menjadi naskah sesuai template. Naskah yang
+dipakai bersifat fiktif dan sengaja diberi kesalahan.
+
+\subsection{Sebelum: cuplikan naskah mentah}
+\begin{Verbatim}[fontsize=\small, frame=single, framesep=3mm]
+judul: sistem MONITORING tekanan darah berbasis web untuk puskesmas
+
+ABSTRAK - ... dikirim ke server.Hasil pengujian menunjukkan sistem
+berjalan baik dengan waktu respon rata rata 230ms.
+
+1. pendahuluan
+Hipertensi masih menjadi masalah kesehatan (Kemenkes, 2019). Menurut
+[2] pemantauan rutin penting dilakukan ... (Hevner et al 2004).
+
+Rumus MAP yang digunakan adalah MAP = DBP + 1/3 x (SBP - DBP)
+
+Tabel 1. hasil pengujian
+Skenario | jumlah request | waktu respon | status
+login | 100 | 120ms | berhasil
+
+Daftar Pustaka
+[1] Hevner, design science in information systems research, MIS quarterly 2004
+Kemenkes 2019, hasil riskesdas
+\end{Verbatim}
+
+\subsection{Daftar perbaikan}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{3.3cm}X@{}}
+\toprule
+\textbf{No} & \textbf{Kategori} & \textbf{Perbaikan} \\
+\midrule
+1  & Judul & Kapitalisasi judul diseragamkan \\
+2  & Struktur & Judul bagian dibuat dengan \texttt{\textbackslash section} sehingga gaya dan nomornya otomatis \\
+3  & Gambar & Catatan gambar diganti diagram TikZ, frasa ``di bawah ini'' diganti rujukan otomatis \\
+4  & Tabel & Tabel manual diganti lingkungan \texttt{table} dengan \texttt{booktabs}, judul di atas tabel \\
+5  & Tabel & Kapitalisasi isi kolom status diseragamkan \\
+6  & Persamaan & Rumus teks biasa diganti lingkungan \texttt{equation} bernomor \\
+7  & Satuan & 230ms dan 230 ms diseragamkan dengan \texttt{\textbackslash SI\{230\}\{\textbackslash milli\textbackslash second\}} \\
+8  & Tata tulis & Spasi setelah titik yang hilang ditambahkan \\
+9  & Template & Label Fig., TABLE, dan References diganti versi bahasa Indonesia \\
+10 & Template & Kata kunci yang belum ada ditambahkan \\
+11 & Ejaan & rata rata, waktu respon, dan dibawah diperbaiki sesuai KBBI \\
+12 & Sitasi & Gaya APA dan IEEE yang tercampur diseragamkan menjadi IEEE bernomor \\
+13 & Referensi & Entri Hevner dilengkapi empat penulis, volume, nomor, halaman, dan DOI \\
+14 & Referensi & Kemenkes 2019 dilengkapi menjadi Laporan Nasional Riskesdas 2018 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Selain itu, tiga masalah substansi dicatat untuk dikembalikan ke penulis
+dan tidak diubah sendiri, misalnya sitasi metodologi yang dipakai untuk
+mendukung klaim klinis. Batas ini penting karena layout editor tidak berwenang
+mengubah isi naskah.
+
+\newpage
+\subsection{Sesudah: hasil layout}
+\begin{center}
+\fbox{\includegraphics[width=0.86\textwidth]{../latihan-before-after/hasil.pdf}}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Karya 3: Checklist Quality Control Naskah}
+\label{sec:qc}
+Checklist ini dipakai setiap kali selesai melakukan layout satu naskah,
+sebelum galley PDF diunggah ke sistem jurnal.
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+\item \textbf{Kesesuaian template.} Class dan template sesuai jurnal tujuan. Judul, nama, afiliasi, dan email penulis sama dengan data submission. Abstrak sesuai batas kata, kata kunci 3 sampai 6.
+\item \textbf{Struktur dan isi.} Nomor bagian, gambar, tabel, dan persamaan dibuat otomatis. Semua gambar dan tabel dirujuk di teks. Judul tabel di atas, judul gambar di bawah. Gambar tajam dan terbaca.
+\item \textbf{Sitasi dan referensi.} Hanya satu gaya sitasi. Setiap sitasi ada di daftar pustaka dan sebaliknya. Referensi lengkap. DOI dicek aktif lewat doi.org atau Crossref. Log compile bebas dari peringatan \emph{citation undefined}.
+\item \textbf{Tata tulis.} Spasi antara angka dan satuan. Istilah asing dicetak miring sesuai pedoman. Ejaan dan tanda baca dicek.
+\item \textbf{Hasil akhir.} Compile tanpa error, peringatan overfull box diperiksa, jumlah halaman sesuai batas, font ter-embed, dan metadata di sistem jurnal sama dengan PDF.
+\end{enumerate}
+
+\subsection*{Alur kerja layout naskah}
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm,
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, text width=2.1cm, minimum height=1cm},
+  dec/.style={draw, diamond, aspect=1.6, align=center, font=\footnotesize, inner sep=1pt},
+  arr/.style={-{Stealth[length=1.8mm]}}]
+\node[box] (a) {Unduh naskah final};
+\node[box, right=of a] (b) {Pindahkan ke template};
+\node[box, right=of b] (c) {Rapikan referensi dan cek DOI};
+\node[box, right=of c] (d) {Compile dan jalankan checklist};
+\node[dec, below=0.7cm of d] (e) {Lolos?};
+\node[box, left=1.2cm of e] (f) {Unggah galley PDF};
+\node[box, left=of f] (g) {Proofreading penulis};
+\draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+\draw[arr] (d) -- (e);
+\draw[arr] (e) -- node[above, font=\scriptsize]{ya} (f);
+\draw[arr] (e.east) -- ++(0.5,0) |- node[pos=0.25, right, font=\scriptsize]{tidak} (d.east);
+\draw[arr] (f) -- (g);
+\end{tikzpicture}
+\end{center}
+
+% ---------------------------------------------------------------------
+\section{Publikasi Ilmiah}
+\label{sec:publikasi}
+Pengalaman sebagai penulis membuat saya memahami proses penyiapan naskah,
+mulai dari menyesuaikan template, merapikan sitasi, hingga merevisi format
+sesuai permintaan penerbit.
+
+\begin{enumerate}[leftmargin=*, itemsep=5pt]\raggedright
+\item \textbf{ChatGPT dan Etika dalam Kecerdasan Buatan} (2025). Buku, penulis bersama. Yayasan Kita Menulis. ISBN 978-623-113-806-4.
+\item \textbf{Fundamental Kecerdasan Buatan: Dari Generatif AI ke Sistem Agentik} (2025). Buku, penulis bersama. Yayasan Kita Menulis. ISBN 978-623-113-792-0.
+\item \textbf{Internet of Things for Urban Infrastructure: Applications, Challenges, and Future Directions. A Review} (2025). \emph{AQILA Journal}, 2(2), 71--84. DOI: \href{https://doi.org/10.62123/aqila.v2i2.102}{10.62123/aqila.v2i2.102}
+\item \textbf{Leveraging ICT to Enhance Bioenergy Production from Agricultural Waste: A Systematic Review} (2025). \emph{Gunung Djati Conference Series}, 61(1), 77--88. DOI: \href{https://doi.org/10.15575/gdcs.v61i1.3269}{10.15575/gdcs.v61i1.3269}
+\item \textbf{Backend Architectures for IoT Integration in Remote Patient Monitoring Systems: A Systematic Literature Review} (2024). \emph{2024 4th ICE3IS}, IEEE. DOI: \href{https://ieeexplore.ieee.org/document/10775905/}{10.1109/ICE3IS62977.2024.10775905}
+\item \textbf{Business Process Management in IT Company: Systematic Literature Review} (2024). \emph{SITEKNIK}, 1(2), 57--67. DOI: \href{https://doi.org/10.5281/zenodo.14715015}{10.5281/zenodo.14715015}
+\item \textbf{Implementation of MVC Architecture on RESTful API for Monitoring Covid-19 Patient Condition Parameters using Laravel Framework with Waterfall Method} (2023). \emph{Proceedings of ICOEINS 2023}, Atlantis Press, 258--270. DOI: \href{https://doi.org/10.2991/978-94-6463-340-5_23}{10.2991/978-94-6463-340-5\_23}
+\end{enumerate}
+
+\end{document}
