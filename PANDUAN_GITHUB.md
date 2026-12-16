@@ -61,3 +61,18 @@ git push -u origin main
 
 Saat diminta password, pakai Personal Access Token (Settings, Developer settings,
 Personal access tokens), bukan password akun.
+
+## Langkah 2: Tambahkan dokumen portofolio PDF (copas sekali)
+
+```bash
+git add portofolio-pdf/portofolio.tex
+git commit -m "feat(portofolio): tambah sumber LaTeX dokumen portofolio"
+
+git add portofolio-pdf/portofolio.pdf
+git commit -m "build(portofolio): tambah PDF dokumen portofolio"
+
+git add PANDUAN_GITHUB.md
+git commit -m "docs: tambah langkah commit dokumen portofolio"
+
+git push
+```
